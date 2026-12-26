@@ -1,0 +1,367 @@
+{
+  "champion_model": "LightGBM (Tuned)",
+  "optimal_threshold": 0.20999999999999996,
+  "eda": {
+    "train_benign": 13664,
+    "train_phishing": 4848,
+    "sources": {
+      "UCI_PhiUSIIL_Benign": 7200,
+      "Buber_Legitimate": 6464,
+      "PhishTank": 4848
+    }
+  },
+  "threshold_and_business": {
+    "assumptions": {
+      "cost_fn_usd": 250.0,
+      "cost_fp_usd": 15.0,
+      "analyst_minutes_per_url": 4.0
+    },
+    "no_ai_cost_usd": 303250.0,
+    "baseline_at_0_50": {
+      "threshold": 0.5,
+      "precision": 0.7604095563139932,
+      "recall": 0.9183841714756801,
+      "f1": 0.8319641523525019,
+      "tn": 3063,
+      "fp": 351,
+      "fn": 99,
+      "tp": 1114,
+      "total_cost_usd": 30015.0,
+      "fraud_loss_avoided_usd": 278500.0,
+      "analyst_hours_saved": 74.26666666666667
+    },
+    "champion_at_0_50": {
+      "threshold": 0.5,
+      "precision": 0.9062259800153728,
+      "recall": 0.9719703215169002,
+      "f1": 0.9379474940334129,
+      "tn": 3292,
+      "fp": 122,
+      "fn": 34,
+      "tp": 1179,
+      "total_cost_usd": 10330.0,
+      "fraud_loss_avoided_usd": 294750.0,
+      "analyst_hours_saved": 78.6
+    },
+    "champion_at_optimal": {
+      "threshold": 0.20999999999999996,
+      "precision": 0.8401122019635343,
+      "recall": 0.9876339653751031,
+      "f1": 0.9079196665403562,
+      "tn": 3186,
+      "fp": 228,
+      "fn": 15,
+      "tp": 1198,
+      "total_cost_usd": 7170.0,
+      "fraud_loss_avoided_usd": 299500.0,
+      "analyst_hours_saved": 79.86666666666666
+    },
+    "net_savings_vs_no_ai_usd": 296080.0,
+    "net_savings_vs_baseline_usd": 22845.0
+  },
+  "shap": {
+    "top_global_features": [
+      {
+        "feature": "path_length",
+        "mean_abs_shap": 1.3819560500079617
+      },
+      {
+        "feature": "subdomain_count",
+        "mean_abs_shap": 1.3390471267179005
+      },
+      {
+        "feature": "num_dots",
+        "mean_abs_shap": 0.8239552994652047
+      },
+      {
+        "feature": "is_https",
+        "mean_abs_shap": 0.7089939258068803
+      },
+      {
+        "feature": "tld_length",
+        "mean_abs_shap": 0.47438377236482837
+      },
+      {
+        "feature": "num_slashes",
+        "mean_abs_shap": 0.425870865052469
+      },
+      {
+        "feature": "num_hyphens",
+        "mean_abs_shap": 0.4118404360478375
+      },
+      {
+        "feature": "host_digit_ratio",
+        "mean_abs_shap": 0.38743170458045484
+      },
+      {
+        "feature": "is_high_abuse_tld",
+        "mean_abs_shap": 0.3681107656922789
+      },
+      {
+        "feature": "url_length",
+        "mean_abs_shap": 0.30069817843069657
+      }
+    ],
+    "false_negative_case": {
+      "case_type": "False Negative (Missed Phishing)",
+      "test_index": 604,
+      "url": "http://www.roblox.com.kz/users/2101599463/profile/",
+      "source": "OpenPhish",
+      "true_label": 1,
+      "predicted_prob": 0.1399574014583886,
+      "predicted_label": 0,
+      "top_shap_contributors": [
+        {
+          "feature": "tld_length",
+          "value": 6.0,
+          "shap_value": 2.0763332936203
+        },
+        {
+          "feature": "is_https",
+          "value": 0.0,
+          "shap_value": -1.1483037542282704
+        },
+        {
+          "feature": "num_slashes",
+          "value": 6.0,
+          "shap_value": 0.7718028658667809
+        },
+        {
+          "feature": "num_hyphens",
+          "value": 0.0,
+          "shap_value": 0.699017327043123
+        },
+        {
+          "feature": "digit_ratio",
+          "value": 0.2,
+          "shap_value": 0.49020162317304194
+        },
+        {
+          "feature": "num_dots",
+          "value": 3.0,
+          "shap_value": -0.4741058259157508
+        }
+      ]
+    },
+    "false_positive_case": {
+      "case_type": "False Positive (Benign Flagged)",
+      "test_index": 5,
+      "url": "https://optionb.org/about",
+      "source": "Buber_Legitimate",
+      "true_label": 0,
+      "predicted_prob": 0.7773210485134914,
+      "predicted_label": 1,
+      "top_shap_contributors": [
+        {
+          "feature": "num_dots",
+          "value": 1.0,
+          "shap_value": 3.1606353018010243
+        },
+        {
+          "feature": "path_length",
+          "value": 6.0,
+          "shap_value": 1.3250714979698635
+        },
+        {
+          "feature": "is_https",
+          "value": 1.0,
+          "shap_value": 0.7385870161899033
+        },
+        {
+          "feature": "subdomain_count",
+          "value": 0.0,
+          "shap_value": -0.4187330515798492
+        },
+        {
+          "feature": "tld_length",
+          "value": 3.0,
+          "shap_value": -0.4112699065165055
+        },
+        {
+          "feature": "hostname_length",
+          "value": 11.0,
+          "shap_value": 0.3828672455870349
+        }
+      ]
+    },
+    "true_positive_case": {
+      "case_type": "True Positive (Caught Phishing)",
+      "test_index": 1,
+      "url": "http://allegro.mynavy.cfd/vpcmr8m3vnd",
+      "source": "PhishTank",
+      "true_label": 1,
+      "predicted_prob": 0.9952453841426727,
+      "predicted_label": 1,
+      "top_shap_contributors": [
+        {
+          "feature": "subdomain_count",
+          "value": 1.0,
+          "shap_value": 2.8255416463138365
+        },
+        {
+          "feature": "is_high_abuse_tld",
+          "value": 1.0,
+          "shap_value": 2.1826445095080236
+        },
+        {
+          "feature": "brand_in_subdomain_or_path",
+          "value": 1.0,
+          "shap_value": 1.6988266402666476
+        },
+        {
+          "feature": "is_https",
+          "value": 0.0,
+          "shap_value": -0.9888702887744815
+        },
+        {
+          "feature": "path_length",
+          "value": 12.0,
+          "shap_value": 0.8061484614981829
+        },
+        {
+          "feature": "host_digit_ratio",
+          "value": 0.0,
+          "shap_value": -0.5443831634200067
+        }
+      ]
+    }
+  },
+  "evasion": {
+    "tested_phishing_urls": 300,
+    "hardened_clean_test_recall": 0.9859851607584501,
+    "worst_standard_detection": 0.61,
+    "worst_hardened_detection": 0.82,
+    "mean_standard_detection": 0.8789583333333333,
+    "mean_hardened_detection": 0.9666666666666667,
+    "records": [
+      {
+        "strategy": "benign_padding",
+        "strength": 1,
+        "standard_detection_rate": 0.8666666666666667,
+        "hardened_detection_rate": 0.9733333333333334,
+        "evasion_success_std": 0.1333333333333333,
+        "evasion_success_hardened": 0.026666666666666616
+      },
+      {
+        "strategy": "benign_padding",
+        "strength": 2,
+        "standard_detection_rate": 0.8566666666666667,
+        "hardened_detection_rate": 0.8766666666666667,
+        "evasion_success_std": 0.1433333333333333,
+        "evasion_success_hardened": 0.1233333333333333
+      },
+      {
+        "strategy": "benign_padding",
+        "strength": 3,
+        "standard_detection_rate": 0.7833333333333333,
+        "hardened_detection_rate": 0.82,
+        "evasion_success_std": 0.21666666666666667,
+        "evasion_success_hardened": 0.18000000000000005
+      },
+      {
+        "strategy": "benign_padding",
+        "strength": 4,
+        "standard_detection_rate": 0.61,
+        "hardened_detection_rate": 0.9966666666666667,
+        "evasion_success_std": 0.39,
+        "evasion_success_hardened": 0.0033333333333332993
+      },
+      {
+        "strategy": "query_dilution",
+        "strength": 1,
+        "standard_detection_rate": 0.99,
+        "hardened_detection_rate": 0.9933333333333333,
+        "evasion_success_std": 0.010000000000000009,
+        "evasion_success_hardened": 0.00666666666666671
+      },
+      {
+        "strategy": "query_dilution",
+        "strength": 2,
+        "standard_detection_rate": 0.9966666666666667,
+        "hardened_detection_rate": 1.0,
+        "evasion_success_std": 0.0033333333333332993,
+        "evasion_success_hardened": 0.0
+      },
+      {
+        "strategy": "query_dilution",
+        "strength": 3,
+        "standard_detection_rate": 0.9933333333333333,
+        "hardened_detection_rate": 1.0,
+        "evasion_success_std": 0.00666666666666671,
+        "evasion_success_hardened": 0.0
+      },
+      {
+        "strategy": "query_dilution",
+        "strength": 4,
+        "standard_detection_rate": 1.0,
+        "hardened_detection_rate": 1.0,
+        "evasion_success_std": 0.0,
+        "evasion_success_hardened": 0.0
+      },
+      {
+        "strategy": "hex_encoding",
+        "strength": 1,
+        "standard_detection_rate": 0.9133333333333333,
+        "hardened_detection_rate": 0.9933333333333333,
+        "evasion_success_std": 0.08666666666666667,
+        "evasion_success_hardened": 0.00666666666666671
+      },
+      {
+        "strategy": "hex_encoding",
+        "strength": 2,
+        "standard_detection_rate": 0.9533333333333334,
+        "hardened_detection_rate": 0.9966666666666667,
+        "evasion_success_std": 0.046666666666666634,
+        "evasion_success_hardened": 0.0033333333333332993
+      },
+      {
+        "strategy": "hex_encoding",
+        "strength": 3,
+        "standard_detection_rate": 0.9666666666666667,
+        "hardened_detection_rate": 0.9966666666666667,
+        "evasion_success_std": 0.033333333333333326,
+        "evasion_success_hardened": 0.0033333333333332993
+      },
+      {
+        "strategy": "hex_encoding",
+        "strength": 4,
+        "standard_detection_rate": 0.9666666666666667,
+        "hardened_detection_rate": 0.9966666666666667,
+        "evasion_success_std": 0.033333333333333326,
+        "evasion_success_hardened": 0.0033333333333332993
+      },
+      {
+        "strategy": "combined",
+        "strength": 1,
+        "standard_detection_rate": 0.8466666666666667,
+        "hardened_detection_rate": 0.9866666666666667,
+        "evasion_success_std": 0.15333333333333332,
+        "evasion_success_hardened": 0.013333333333333308
+      },
+      {
+        "strategy": "combined",
+        "strength": 2,
+        "standard_detection_rate": 0.8833333333333333,
+        "hardened_detection_rate": 0.94,
+        "evasion_success_std": 0.1166666666666667,
+        "evasion_success_hardened": 0.06000000000000005
+      },
+      {
+        "strategy": "combined",
+        "strength": 3,
+        "standard_detection_rate": 0.7333333333333333,
+        "hardened_detection_rate": 0.8966666666666666,
+        "evasion_success_std": 0.2666666666666667,
+        "evasion_success_hardened": 0.10333333333333339
+      },
+      {
+        "strategy": "combined",
+        "strength": 4,
+        "standard_detection_rate": 0.7033333333333334,
+        "hardened_detection_rate": 1.0,
+        "evasion_success_std": 0.29666666666666663,
+        "evasion_success_hardened": 0.0
+      }
+    ]
+  }
+}

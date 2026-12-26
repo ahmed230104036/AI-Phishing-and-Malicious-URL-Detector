@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BankGuard AI — Pre-Click Threat Inspection Console</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- TOP NAVIGATION BAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <svg class="brand-logo" viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
+          <rect x="2" y="2" width="32" height="32" rx="9" fill="#0b1324" stroke="#38bdf8" stroke-width="2"/>
+          <line x1="13.5" y1="18" x2="23" y2="12" stroke="#38bdf8" stroke-width="2"/>
+          <line x1="13.5" y1="18" x2="23" y2="24" stroke="#38bdf8" stroke-width="2"/>
+          <circle cx="12.5" cy="18" r="3.4" fill="#38bdf8"/>
+          <circle cx="23.5" cy="11.8" r="2.6" fill="#f8fafc"/>
+          <circle cx="23.5" cy="24.2" r="2.6" fill="#f8fafc"/>
+        </svg>
+        <div>
+          <div class="brand-title">BankGuard AI</div>
+          <div class="brand-subtitle">Pre-Click URL &amp; Email Threat Console</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Workspaces">
+        <button class="nav-tab active" data-tab="inspector" type="button">URL Inspector</button>
+        <button class="nav-tab" data-tab="hybrid" type="button">Email + URL Hybrid</button>
+        <button class="nav-tab" data-tab="batch" type="button">Batch CSV Audit</button>
+        <button class="nav-tab" data-tab="benchmarks" type="button">6-Model Benchmark</button>
+      </nav>
+
+      <div class="topbar-controls">
+        <div class="engine-switch" title="Switch between Adversarially Hardened and Standard LightGBM">
+          <span class="engine-label">Engine:</span>
+          <button id="engine-hardened" class="engine-btn active" data-engine="hardened" type="button">Hardened</button>
+          <button id="engine-standard" class="engine-btn" data-engine="standard" type="button">Standard</button>
+        </div>
+        <div class="api-status" id="api-status">
+          <span class="status-dot"></span>
+          <span id="api-status-text">Online</span>
+        </div>
+        <button id="theme-toggle" class="icon-btn" type="button" title="Toggle Dark / Light Theme" aria-label="Toggle Theme">
+          <svg id="theme-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== WORKSPACE 1: URL INSPECTOR ==================== -->
+    <section id="tab-inspector" class="workspace active">
+      <div class="search-panel card">
+        <div class="panel-header-inline">
+          <div>
+            <h1 class="section-title">Real-Time Pre-Click URL Inspection</h1>
+            <p class="section-sub">Evaluate lexical structure, Shannon entropy, brand impersonation, and TLD risk in under 5 ms.</p>
+          </div>
+          <span class="policy-chip">Policy: ALLOW &lt; 21% &middot; WARN 21–50% &middot; BLOCK &ge; 50%</span>
+        </div>
+
+        <div class="url-bar">
+          <span class="url-bar-prefix">URL</span>
+          <input id="url-input" type="text" spellcheck="false" autocomplete="off"
+                 value="http://allegro.mynavy.cfd/vpcmr8m3vnd"
+                 placeholder="Paste any http:// or https:// link to inspect..." />
+          <button id="clear-url-btn" class="ghost-btn" type="button" title="Clear input">Clear</button>
+          <button id="scan-url-btn" class="primary-btn" type="button">Inspect URL</button>
+        </div>
+
+        <div class="preset-bar">
+          <span class="preset-caption">Instant Scenarios:</span>
+          <button class="preset-chip" type="button" data-url="https://www.wellsfargo.com/help/">WellsFargo Official (Safe)</button>
+          <button class="preset-chip" type="button" data-url="http://allegro.mynavy.cfd/vpcmr8m3vnd">Allegro .cfd Brand Spoof</button>
+          <button class="preset-chip" type="button" data-url="https://secure-wellsfargo-verify.workers.dev/auth/login?session=8821">WellsFargo Workers.dev</button>
+          <button class="preset-chip" type="button" data-url="http://paypal-security-update.top/%6c%6f%67%69%6e/about-us/news/2026/overview.html">Hex-Obfuscated Evasion</button>
+          <button class="preset-chip" type="button" data-url="http://www.nepbe.com/">Bare .com Edge Case (FN)</button>
+        </div>
+      </div>
+
+      <!-- VISUAL URL DISSECTOR -->
+      <div class="card dissector-card">
+        <div class="card-header">
+          <h2 class="card-title">Visual URL Anatomy Dissector</h2>
+          <span class="card-meta" id="latency-badge">— ms</span>
+        </div>
+        <div id="dissector-strip" class="dissector-strip"></div>
+      </div>
+
+      <!-- DECISION GAUGE + INTERACTIVE SHAP WATERFALL -->
+      <div class="grid-two">
+        <!-- LEFT: RADIAL GAUGE & VERDICT -->
+        <div class="card decision-card">
+          <div class="card-header">
+            <h2 class="card-title">Bank Policy Verdict</h2>
+            <span id="active-engine-badge" class="subtle-pill">Hardened LightGBM</span>
+          </div>
+
+          <div class="gauge-layout">
+            <div class="gauge-wrap">
+              <svg class="radial-gauge" viewBox="0 0 180 145">
+                <path class="gauge-track" d="M 24 125 A 72 72 0 1 1 156 125" fill="none" stroke-width="13" stroke-linecap="round"/>
+                <path id="gauge-arc" class="gauge-fill" d="M 24 125 A 72 72 0 1 1 156 125" fill="none" stroke-width="13" stroke-linecap="round" stroke-dasharray="310" stroke-dashoffset="310"/>
+              </svg>
+              <div class="gauge-center">
+                <div id="gauge-pct" class="gauge-pct">0.0%</div>
+                <div class="gauge-caption">Phishing Risk</div>
+              </div>
+            </div>
+
+            <div class="verdict-details">
+              <div id="verdict-badge" class="verdict-pill pill-allow">ALLOW</div>
+              <p id="verdict-desc" class="verdict-desc">Select or paste a URL above to evaluate policy routing.</p>
+
+              <!-- Threshold Ruler -->
+              <div class="ruler-wrap">
+                <div class="ruler-labels">
+                  <span>0% Allow</span>
+                  <span>21% Warn</span>
+                  <span>50% Block</span>
+                  <span>100%</span>
+                </div>
+                <div class="ruler-bar">
+                  <div class="ruler-seg seg-allow" style="width:21%"></div>
+                  <div class="ruler-seg seg-warn" style="width:29%"></div>
+                  <div class="ruler-seg seg-block" style="width:50%"></div>
+                  <div id="ruler-pin" class="ruler-pin" style="left:0%"></div>
+                </div>
+              </div>
+
+              <!-- 1D Char-CNN Cross Check -->
+              <div class="crosscheck-box">
+                <div class="crosscheck-head">
+                  <span>1D Char-CNN Deep Learning Cross-Check</span>
+                  <strong id="cnn-score-text">—</strong>
+                </div>
+                <div class="mini-track"><div id="cnn-score-bar" class="mini-fill"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: INTERACTIVE SHAP DIVERGING BARS -->
+        <div class="card shap-card">
+          <div class="card-header">
+            <h2 class="card-title">SHAP Feature Attribution (Why This Decision?)</h2>
+            <div class="shap-legend">
+              <span class="leg-safe">&larr; Benign Signal</span>
+              <span class="leg-risk">Phishing Driver &rarr;</span>
+            </div>
+          </div>
+          <div id="shap-list" class="shap-list"></div>
+        </div>
+      </div>
+
+      <!-- COLLAPSIBLE 33-FEATURE TELEMETRY MATRIX -->
+      <div class="card telemetry-card">
+        <div class="telemetry-header">
+          <div>
+            <h2 class="card-title">33 Deterministic Lexical &amp; Host Signals</h2>
+            <p class="card-sub">Computed purely from the URL string without external network lookups or data leakage.</p>
+          </div>
+          <div class="telemetry-actions">
+            <input id="feature-filter" class="small-input" type="text" placeholder="Filter 33 signals..." />
+            <button id="toggle-telemetry" class="secondary-btn" type="button">Show All Signals</button>
+          </div>
+        </div>
+        <div id="telemetry-grid" class="telemetry-grid hidden"></div>
+      </div>
+    </section>
+
+    <!-- ==================== WORKSPACE 2: EMAIL + URL HYBRID ==================== -->
+    <section id="tab-hybrid" class="workspace">
+      <div class="card">
+        <div class="panel-header-inline">
+          <div>
+            <h1 class="section-title">Hybrid Email-Body TF-IDF + URL Inspection</h1>
+            <p class="section-sub">Course Stretch Goal: Fuses social-engineering language cues (14,009-email TF-IDF model) with URL structure.</p>
+          </div>
+          <div class="preset-inline">
+            <button id="hyb-preset-phish" class="preset-chip" type="button">Load Wire-Freeze Phishing Email</button>
+            <button id="hyb-preset-safe" class="preset-chip" type="button">Load Legitimate Finance Memo</button>
+          </div>
+        </div>
+
+        <div class="hybrid-inputs">
+          <div class="field-group">
+            <label for="hyb-email-input">Email Body Content</label>
+            <textarea id="hyb-email-input" rows="5">URGENT SECURITY NOTICE: Your bank account has been temporarily suspended due to unusual wire transfer activity. Please verify your account credentials immediately within 24 hours using the secure link below to prevent permanent closure.</textarea>
+          </div>
+          <div class="field-group">
+            <label for="hyb-url-input">Embedded Link in Email</label>
+            <input id="hyb-url-input" type="text" value="https://secure-wellsfargo-verify.workers.dev/auth/login" />
+            <button id="run-hybrid-btn" class="primary-btn full-w" type="button">Run Hybrid Threat Fusion</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="hybrid-results" class="hybrid-results">
+        <div class="kpi-grid-3">
+          <div class="card kpi-box">
+            <div class="kpi-label">URL Channel (60% Weight)</div>
+            <div id="hyb-url-prob" class="kpi-num">—</div>
+            <div class="mini-track"><div id="hyb-url-bar" class="mini-fill"></div></div>
+          </div>
+          <div class="card kpi-box">
+            <div class="kpi-label">Email TF-IDF Channel (40% Weight)</div>
+            <div id="hyb-email-prob" class="kpi-num">—</div>
+            <div class="mini-track"><div id="hyb-email-bar" class="mini-fill"></div></div>
+          </div>
+          <div class="card kpi-box highlight-box">
+            <div class="kpi-label">Fused Bank Verdict</div>
+            <div class="hyb-verdict-line">
+              <span id="hyb-fused-prob" class="kpi-num">—</span>
+              <span id="hyb-verdict-pill" class="verdict-pill pill-block">—</span>
+            </div>
+            <div class="kpi-foot" id="hyb-latency-foot">Escalation safeguard active (&ge;85% single-channel)</div>
+          </div>
+        </div>
+
+        <div class="grid-two">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Top Email Text TF-IDF Signals</h2></div>
+            <div id="hyb-terms-list" class="shap-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Embedded URL SHAP Drivers</h2></div>
+            <div id="hyb-shap-list" class="shap-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== WORKSPACE 3: BATCH CSV AUDIT ==================== -->
+    <section id="tab-batch" class="workspace">
+      <div class="card">
+        <div class="panel-header-inline">
+          <div>
+            <h1 class="section-title">Bulk SOC Log &amp; CSV URL Audit</h1>
+            <p class="section-sub">Upload any CSV containing a <code>url</code> column, or run an instant 200-URL audit from our held-out temporal test set.</p>
+          </div>
+          <div class="batch-actions">
+            <button id="run-demo-batch" class="primary-btn" type="button">Audit 200 Held-Out Test URLs</button>
+            <button id="download-batch-csv" class="secondary-btn hidden" type="button">Export Scored CSV</button>
+          </div>
+        </div>
+
+        <label class="dropzone" id="csv-dropzone" for="csv-file-input">
+          <input id="csv-file-input" type="file" accept=".csv" hidden />
+          <div class="drop-title">Drop a CSV file here or click to browse</div>
+          <div class="drop-sub">Requires a <code>url</code> column &middot; Vectorized scoring up to 5,000 URLs per batch</div>
+        </label>
+      </div>
+
+      <div id="batch-results-area" class="hidden">
+        <div class="kpi-grid-4">
+          <div class="card kpi-box"><div class="kpi-label">Total Audited</div><div id="b-total" class="kpi-num">0</div></div>
+          <div class="card kpi-box"><div class="kpi-label">Auto-Blocked (&ge;50%)</div><div id="b-blocked" class="kpi-num text-danger">0</div></div>
+          <div class="card kpi-box"><div class="kpi-label">Warn / Review (16–50%)</div><div id="b-warned" class="kpi-num text-warn">0</div></div>
+          <div class="card kpi-box"><div class="kpi-label">Allowed (&lt;16%)</div><div id="b-allowed" class="kpi-num text-safe">0</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Scored URL Queue <span id="batch-time-meta" class="card-meta"></span></h2>
+            <div class="filter-pills">
+              <button class="filter-btn active" data-filter="ALL" type="button">All</button>
+              <button class="filter-btn" data-filter="BLOCK" type="button">Blocked</button>
+              <button class="filter-btn" data-filter="WARN" type="button">Warned</button>
+              <button class="filter-btn" data-filter="ALLOW" type="button">Allowed</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>URL</th>
+                  <th>Risk Score</th>
+                  <th>Policy Action</th>
+                  <th>Deep Inspect</th>
+                </tr>
+              </thead>
+              <tbody id="batch-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== WORKSPACE 4: 6-MODEL BENCHMARK ==================== -->
+    <section id="tab-benchmarks" class="workspace">
+      <div class="kpi-grid-4">
+        <div class="card kpi-box"><div class="kpi-label">Net Fraud Savings (Test Batch)</div><div id="an-savings" class="kpi-num text-safe">$296,260</div></div>
+        <div class="card kpi-box"><div class="kpi-label">Cost-Optimal Recall (t*=0.16)</div><div id="an-recall" class="kpi-num">99.01%</div></div>
+        <div class="card kpi-box"><div class="kpi-label">Hardened Evasion Detection</div><div id="an-evasion" class="kpi-num">97.1%</div></div>
+        <div class="card kpi-box"><div class="kpi-label">SOC Analyst Time Saved</div><div id="an-hours" class="kpi-num">80.1 hrs</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Held-Out Temporal + Domain-Disjoint Benchmark (4,627 Unseen URLs)</h2>
+            <p class="card-sub">Zero exact URL overlap &middot; Zero hostname overlap &middot; Future phishing campaigns post 2026-11-23</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Algorithm</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>F1 Score</th>
+                <th>ROC-AUC</th>
+                <th>PR-AUC</th>
+                <th>FP / FN</th>
+                <th>Latency / 1k</th>
+              </tr>
+            </thead>
+            <tbody id="benchmark-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Verified Evaluation, SHAP &amp; Adversarial Robustness Figures</h2>
+          <span class="card-meta">Click any figure to enlarge</span>
+        </div>
+        <div id="figures-gallery" class="figures-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FIGURE LIGHTBOX MODAL -->
+  <div id="lightbox" class="lightbox hidden">
+    <div class="lightbox-inner">
+      <div class="lightbox-bar">
+        <span id="lightbox-title">Figure</span>
+        <button id="lightbox-close" class="secondary-btn" type="button">Close</button>
+      </div>
+      <img id="lightbox-img" src="" alt="Enlarged figure" />
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
